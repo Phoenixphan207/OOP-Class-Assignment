@@ -130,6 +130,7 @@ ostream& operator<<(ostream& os, const ThangVuong& tmp) {
 istream& operator>>(istream& is, ThangVuong& tmp) {
     tmp.doc(is);
     return is;
+    return is;
 }
 
 
