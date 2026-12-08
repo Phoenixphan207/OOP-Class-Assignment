@@ -14,6 +14,9 @@ protected:
 public:
     NhanVien();
     NhanVien(string ten, string dc);
+    virtual ~NhanVien() = default;
+
+    virtual bool hopLe() const;
 
     friend istream& operator>>(istream& is, NhanVien& nv);
     friend ostream& operator<<(ostream& os, const NhanVien& nv);
@@ -28,6 +31,7 @@ public:
     NhanVienThuKy();
     NhanVienThuKy(string ten, string dc, string cc, int bc);
 
+    bool hopLe() const override;
     bool laXuatSac() const;
 
     friend istream& operator>>(istream& is, NhanVienThuKy& nv);
@@ -43,6 +47,7 @@ public:
     NhanVienKyThuat();
     NhanVienKyThuat(string ten, string dc, string cc, int sk);
 
+    bool hopLe() const override;
     bool laXuatSac() const;
 
     friend istream& operator>>(istream& is, NhanVienKyThuat& nv);
@@ -64,9 +69,12 @@ private:
     void growTK();
     void growKT();
     void growAll();
+    void clear();
 
 public:
     CongTy();
+    CongTy(const CongTy& other);
+    CongTy& operator=(const CongTy& other);
     ~CongTy();
 
     void themTK(const NhanVienThuKy& nv);

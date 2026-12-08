@@ -4,6 +4,10 @@ NhanVien::NhanVien() : ten(""), dc("") {}
 
 NhanVien::NhanVien(string ten, string dc) : ten(ten), dc(dc) {}
 
+bool NhanVien::hopLe() const {
+    return !ten.empty() && !dc.empty();
+}
+
 istream& operator>>(istream& is, NhanVien& nv) {
     getline(is >> ws, nv.ten, '(');
     if (!nv.ten.empty() && nv.ten.back() == ' ') {
@@ -23,8 +27,12 @@ NhanVienThuKy::NhanVienThuKy() : NhanVien(), cc(""), bc(0) {}
 NhanVienThuKy::NhanVienThuKy(string ten, string dc, string cc, int bc)
     : NhanVien(ten, dc), cc(cc), bc(bc) {}
 
+bool NhanVienThuKy::hopLe() const {
+    return NhanVien::hopLe() && !cc.empty() && bc >= 0;
+}
+
 bool NhanVienThuKy::laXuatSac() const {
-    return bc >= 12;
+    return hopLe() && bc >= 12;
 }
 
 istream& operator>>(istream& is, NhanVienThuKy& nv) {
@@ -34,7 +42,10 @@ istream& operator>>(istream& is, NhanVienThuKy& nv) {
     getline(is, tmp, '[');
     getline(is, nv.cc, ']');
     getline(is, tmp, '<');
-    is >> nv.bc;
+    if (!(is >> nv.bc)) {
+        is.clear();
+        nv.bc = -1;
+    }
     getline(is, tmp, '>');
     return is;
 }
@@ -50,8 +61,12 @@ NhanVienKyThuat::NhanVienKyThuat() : NhanVien(), cc(""), sk(0) {}
 NhanVienKyThuat::NhanVienKyThuat(string ten, string dc, string cc, int sk)
     : NhanVien(ten, dc), cc(cc), sk(sk) {}
 
+bool NhanVienKyThuat::hopLe() const {
+    return NhanVien::hopLe() && !cc.empty() && sk >= 0;
+}
+
 bool NhanVienKyThuat::laXuatSac() const {
-    return sk >= 6;
+    return hopLe() && sk >= 6;
 }
 
 istream& operator>>(istream& is, NhanVienKyThuat& nv) {
@@ -61,7 +76,10 @@ istream& operator>>(istream& is, NhanVienKyThuat& nv) {
     getline(is, tmp, '[');
     getline(is, nv.cc, ']');
     getline(is, tmp, '<');
-    is >> nv.sk;
+    if (!(is >> nv.sk)) {
+        is.clear();
+        nv.sk = -1;
+    }
     getline(is, tmp, '>');
     return is;
 }
@@ -87,11 +105,63 @@ CongTy::CongTy() {
     idx = new int[cap];
 }
 
-CongTy::~CongTy() {
+CongTy::CongTy(const CongTy& other) {
+    nTK = other.nTK;
+    capTK = other.capTK;
+    dsTK = new NhanVienThuKy[capTK];
+    for (int i = 0; i < nTK; i++) dsTK[i] = other.dsTK[i];
+
+    nKT = other.nKT;
+    capKT = other.capKT;
+    dsKT = new NhanVienKyThuat[capKT];
+    for (int i = 0; i < nKT; i++) dsKT[i] = other.dsKT[i];
+
+    n = other.n;
+    cap = other.cap;
+    loai = new char[cap];
+    idx = new int[cap];
+    for (int i = 0; i < n; i++) {
+        loai[i] = other.loai[i];
+        idx[i] = other.idx[i];
+    }
+}
+
+CongTy& CongTy::operator=(const CongTy& other) {
+    if (this == &other) return *this;
+
+    clear();
+
+    nTK = other.nTK;
+    capTK = other.capTK;
+    dsTK = new NhanVienThuKy[capTK];
+    for (int i = 0; i < nTK; i++) dsTK[i] = other.dsTK[i];
+
+    nKT = other.nKT;
+    capKT = other.capKT;
+    dsKT = new NhanVienKyThuat[capKT];
+    for (int i = 0; i < nKT; i++) dsKT[i] = other.dsKT[i];
+
+    n = other.n;
+    cap = other.cap;
+    loai = new char[cap];
+    idx = new int[cap];
+    for (int i = 0; i < n; i++) {
+        loai[i] = other.loai[i];
+        idx[i] = other.idx[i];
+    }
+
+    return *this;
+}
+
+void CongTy::clear() {
     delete[] dsTK;
     delete[] dsKT;
     delete[] loai;
     delete[] idx;
+}
+
+CongTy::~CongTy() {
+    clear();
 }
 
 void CongTy::growTK() {
@@ -125,6 +195,8 @@ void CongTy::growAll() {
 }
 
 void CongTy::themTK(const NhanVienThuKy& nv) {
+    if (!nv.hopLe()) return;
+
     if (nTK == capTK) growTK();
     if (n == cap) growAll();
 
@@ -137,6 +209,8 @@ void CongTy::themTK(const NhanVienThuKy& nv) {
 }
 
 void CongTy::themKT(const NhanVienKyThuat& nv) {
+    if (!nv.hopLe()) return;
+
     if (nKT == capKT) growKT();
     if (n == cap) growAll();
 
@@ -171,6 +245,8 @@ istream& operator>>(istream& is, CongTy& ct) {
             NhanVienThuKy nv;
             is >> nv;
             ct.themTK(nv);
+        } else {
+            getline(is, s);
         }
     }
     return is;
