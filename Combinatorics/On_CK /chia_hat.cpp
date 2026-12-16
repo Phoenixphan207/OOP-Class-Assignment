@@ -2,7 +2,7 @@
 #include <cmath>
 #include <vector>
 using namespace std;
-#define MOD 10^9 + 7
+const long long MOD = 1e9+7;
 
 vector<long long> nhan(vector<long long>& a, vector<long long>& b, int max_deg) {
     int sz = min((int)a.size() + (int)b.size() + 1, max_deg + 1);
@@ -23,12 +23,27 @@ int main() {
     int n,k,l;
     cin >> n >> k >> l;
 
+    if (n < 1LL * k * l) {
+        cout << 0 ;
+        return 0;
+    }
     vector<int> u;
     for (int i = 0 ; i < k ; i++) {
         int a = 0 ;
         cin >> a;
-        u.push_back(a);
+        if (a < l) {
+            cout << 0;
+            return 0;
+        } 
+        u.push_back(a- l + 1);
     }
+
+    vector<long long> f(u[0] , 1);
+    for (int i = 1 ; i < u.size() ; i++) {
+        vector<long long> tmp(u[i] , 1);
+        f = nhan(f, tmp , n - k*l);
+    }
+    cout << f[n - k*l] % MOD;
 
     
 }
